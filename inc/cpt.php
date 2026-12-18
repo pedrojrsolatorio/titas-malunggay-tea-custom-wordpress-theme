@@ -37,9 +37,42 @@ function titas_register_events_cpt() {
 		'show_in_rest' => true,
 		'rest_base'    => 'events',
 		'taxonomies'   => array(),
+		// Own capability type so events can be delegated without
+		// granting access to standard posts/pages.
+		'capability_type' => 'event',
+		'map_meta_cap'    => true,
 	) );
 }
 add_action( 'init', 'titas_register_events_cpt' );
+
+/**
+ * Grant event capabilities to the administrator role.
+ * Custom capability types are not added to roles automatically.
+ */
+function titas_grant_admin_event_caps() {
+	$admin = get_role( 'administrator' );
+	if ( ! $admin ) {
+		return;
+	}
+	$caps = array(
+		'edit_events',
+		'edit_others_events',
+		'publish_events',
+		'read_private_events',
+		'delete_events',
+		'delete_others_events',
+		'delete_published_events',
+		'delete_private_events',
+		'edit_private_events',
+		'edit_published_events',
+	);
+	foreach ( $caps as $cap ) {
+		if ( ! isset( $admin->caps[ $cap ] ) ) {
+			$admin->add_cap( $cap );
+		}
+	}
+}
+add_action( 'init', 'titas_grant_admin_event_caps', 11 );
 
 /**
  * Register Products post type.
