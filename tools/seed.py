@@ -1,5 +1,17 @@
 #!/usr/bin/env python3
-"""Seed Tita's Malunggay Tea site content via WP REST API."""
+"""Seed Tita's Malunggay Tea site content via WP REST API.
+
+Reads credentials from environment variables or a `.env` file in the theme
+root (see `.env.example`):
+
+    WP_DOMAIN    Site URL, e.g. http://titas-malunggay-tea.local (no slash)
+    WP_USERNAME  WordPress username with content-creation rights
+    WP_PASSWORD  WordPress application password (or user password)
+
+Example:
+    cp .env.example .env   # fill in values
+    python3 tools/seed.py
+"""
 
 import base64
 import json
@@ -10,12 +22,39 @@ import urllib.request
 import urllib.error
 from datetime import date, timedelta
 
-BASE = "http://titas-malunggay-tea.local"
-USER = "rjsolatorio2"
-PASS = "ICqX v8Aq PixW MJkT QgmK UZLN"
-AUTH = base64.b64encode(f"{USER}:{PASS}".encode()).decode()
 THEME_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REF = os.path.join(THEME_DIR, "reference")
+
+
+def load_dotenv(path):
+    """Load KEY=value pairs from a .env file without overwriting env vars."""
+    if not os.path.isfile(path):
+        return
+    with open(path, "r", encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.strip()
+            value = value.strip().strip('"').strip("'")
+            if key and key not in os.environ:
+                os.environ[key] = value
+
+
+load_dotenv(os.path.join(THEME_DIR, ".env"))
+
+BASE = os.environ.get("WP_DOMAIN", "").rstrip("/")
+USER = os.environ.get("WP_USERNAME", "")
+PASS = os.environ.get("WP_PASSWORD", "")
+
+if not (BASE and USER and PASS):
+    sys.exit(
+        "Missing credentials. Set WP_DOMAIN, WP_USERNAME and WP_PASSWORD "
+        "in the environment or in a .env file (see .env.example)."
+    )
+
+AUTH = base64.b64encode(f"{USER}:{PASS}".encode()).decode()
 
 
 def req(method, path, data=None, files=None, params=None):
