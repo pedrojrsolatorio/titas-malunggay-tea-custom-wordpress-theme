@@ -37,6 +37,21 @@ function titas_theme_setup() {
 	add_theme_support( 'responsive-embeds' );
 	add_theme_support( 'align-wide' );
 
+	// WooCommerce (inert when the plugin is inactive).
+	add_theme_support( 'woocommerce', array(
+		'thumbnail_image_width' => 600,
+		'single_image_width'    => 900,
+		'product_grid'          => array(
+			'default_columns' => 3,
+			'default_rows'    => 1,
+			'min_columns'     => 2,
+			'max_columns'     => 4,
+		),
+	) );
+	add_theme_support( 'wc-product-gallery-zoom' );
+	add_theme_support( 'wc-product-gallery-lightbox' );
+	add_theme_support( 'wc-product-gallery-slider' );
+
 	// Image sizes.
 	add_image_size( 'titas-hero', 1920, 1080, true );
 	add_image_size( 'titas-banner', 1600, 560, true );

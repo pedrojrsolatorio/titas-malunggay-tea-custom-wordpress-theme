@@ -47,9 +47,29 @@ function titas_theme_enqueue_assets() {
 	);
 
 	wp_localize_script( 'titas-main', 'titasData', array(
-		'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-		'homeUrl' => home_url( '/' ),
+		'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
+		'homeUrl'   => home_url( '/' ),
+		'wcActive'  => function_exists( 'titas_wc_active' ) && titas_wc_active(),
+		'wcCartUrl' => function_exists( 'titas_wc_active' ) && titas_wc_active() ? esc_url_raw( rest_url( 'wc/store/v1/cart' ) ) : '',
+		'wcCartLabelOne'  => __( 'Shopping cart, %s item', 'titas-malunggay-tea' ),
+		'wcCartLabelMany' => __( 'Shopping cart, %s items', 'titas-malunggay-tea' ),
 	) );
+
+	if ( function_exists( 'titas_wc_active' ) && titas_wc_active() ) {
+		wp_enqueue_style(
+			'titas-woocommerce',
+			TITAS_THEME_URI . '/assets/css/woocommerce.css',
+			array( 'titas-theme' ),
+			TITAS_THEME_VERSION
+		);
+		wp_enqueue_script(
+			'titas-woocommerce',
+			TITAS_THEME_URI . '/assets/js/woocommerce.js',
+			array(),
+			TITAS_THEME_VERSION,
+			true
+		);
+	}
 
 	if ( is_front_page() ) {
 		wp_enqueue_script(
@@ -75,3 +95,13 @@ function titas_theme_enqueue_assets() {
 	}
 }
 add_action( 'wp_enqueue_scripts', 'titas_theme_enqueue_assets' );
+
+/**
+ * Ensure WooCommerce cart fragments are available for the header cart count.
+ */
+function titas_wc_enqueue_cart_fragments() {
+	if ( function_exists( 'titas_wc_active' ) && titas_wc_active() && wp_script_is( 'wc-cart-fragments', 'registered' ) ) {
+		wp_enqueue_script( 'wc-cart-fragments' );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'titas_wc_enqueue_cart_fragments', 20 );

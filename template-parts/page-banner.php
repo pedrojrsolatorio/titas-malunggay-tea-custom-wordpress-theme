@@ -24,6 +24,31 @@ if ( is_post_type_archive( 'events' ) ) {
 	$title = __( 'Search Results', 'titas-malunggay-tea' );
 }
 
+// WooCommerce endpoint titles (order received, account sub-pages, etc.).
+if ( function_exists( 'is_wc_endpoint_url' ) ) {
+	if ( function_exists( 'is_checkout' ) && is_checkout() && is_wc_endpoint_url( 'order-received' ) ) {
+		$title = __( 'Order Received', 'titas-malunggay-tea' );
+	} elseif ( function_exists( 'is_checkout' ) && is_checkout() && is_wc_endpoint_url( 'order-pay' ) ) {
+		$title = __( 'Pay for Order', 'titas-malunggay-tea' );
+	} elseif ( function_exists( 'is_account_page' ) && is_account_page() ) {
+		$account_endpoints = array(
+			'orders'          => __( 'Orders', 'titas-malunggay-tea' ),
+			'view-order'      => __( 'Order Details', 'titas-malunggay-tea' ),
+			'downloads'       => __( 'Downloads', 'titas-malunggay-tea' ),
+			'edit-address'    => __( 'Addresses', 'titas-malunggay-tea' ),
+			'payment-methods' => __( 'Payment Methods', 'titas-malunggay-tea' ),
+			'edit-account'    => __( 'Account Details', 'titas-malunggay-tea' ),
+			'lost-password'   => __( 'Lost Password', 'titas-malunggay-tea' ),
+		);
+		foreach ( $account_endpoints as $endpoint => $endpoint_title ) {
+			if ( is_wc_endpoint_url( $endpoint ) ) {
+				$title = $endpoint_title;
+				break;
+			}
+		}
+	}
+}
+
 $intro = '';
 if ( is_singular() && function_exists( 'get_field' ) ) {
 	$intro = get_field( 'banner_intro' );

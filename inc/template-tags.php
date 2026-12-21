@@ -41,6 +41,7 @@ function titas_wordmark( $class = '' ) {
 function titas_primary_nav_items() {
 	$items = array(
 		array( 'label' => __( 'Home', 'titas-malunggay-tea' ), 'url' => home_url( '/' ) ),
+		array( 'label' => __( 'Shop', 'titas-malunggay-tea' ), 'url' => function_exists( 'titas_shop_url' ) ? titas_shop_url() : home_url( '/shop/' ) ),
 		array( 'label' => __( 'About Us', 'titas-malunggay-tea' ), 'url' => titas_page_url( 'about-us' ) ),
 		array( 'label' => __( 'Our Product', 'titas-malunggay-tea' ), 'url' => titas_page_url( 'our-product' ) ),
 		array( 'label' => __( 'Learn About Malunggay', 'titas-malunggay-tea' ), 'url' => titas_page_url( 'learn-about-malunggay' ) ),
@@ -130,7 +131,26 @@ function titas_breadcrumbs() {
 		esc_html__( 'Home', 'titas-malunggay-tea' )
 	);
 
-	if ( is_singular( 'page' ) ) {
+	if ( function_exists( 'is_woocommerce' ) && is_woocommerce() ) {
+		$shop_url   = function_exists( 'titas_shop_url' ) ? titas_shop_url() : home_url( '/shop/' );
+		$shop_label = __( 'Shop', 'titas-malunggay-tea' );
+		if ( function_exists( 'is_shop' ) && is_shop() ) {
+			$items[] = '<span aria-current="page">' . esc_html( $shop_label ) . '</span>';
+		} else {
+			$items[] = sprintf(
+				'<a href="%s">%s</a>',
+				esc_url( $shop_url ),
+				esc_html( $shop_label )
+			);
+			if ( function_exists( 'is_product' ) && is_product() ) {
+				$items[] = '<span aria-current="page">' . esc_html( get_the_title() ) . '</span>';
+			} elseif ( function_exists( 'is_product_taxonomy' ) && is_product_taxonomy() ) {
+				$term  = get_queried_object();
+				$label = ( $term && ! empty( $term->name ) ) ? $term->name : wp_strip_all_tags( woocommerce_page_title( false ) );
+				$items[] = '<span aria-current="page">' . esc_html( $label ) . '</span>';
+			}
+		}
+	} elseif ( is_singular( 'page' ) ) {
 		$post = get_queried_object();
 		$ancestors = array_reverse( get_post_ancestors( $post ) );
 		foreach ( $ancestors as $ancestor_id ) {

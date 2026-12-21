@@ -25,6 +25,7 @@ events-only **Event Manager** role.
 | PHP 7.4+ | |
 | **Secure Custom Fields (SCF)** plugin | **Required.** Field groups and the Theme Settings options page are registered in code against the ACF/SCF API. Without it, custom fields and Theme Settings are unavailable. |
 | Members plugin | *Optional.* The `event_manager` role works without it; Members provides a UI for editing role capabilities and assigning roles. |
+| WooCommerce plugin | *Optional.* Store integration, checkout, customer accounts, and the sandbox test-card gateway. The theme works normally without it. |
 
 ---
 
@@ -46,6 +47,10 @@ events-only **Event Manager** role.
   products, settings, or user management.
 - **Accessible & responsive** — skip link, focus styles, semantic landmarks,
   ARIA labels, and `prefers-reduced-motion` support.
+- **Optional WooCommerce store** — branded shop, cart, checkout and My Account
+  pages; header account/cart utility; dynamic shop navigation/footer; featured
+  product price and Buy Now button; local sandbox test-card gateway; branded
+  transactional emails. Loads only when WooCommerce is active.
 - **GSAP animations** — hero timeline and scroll-triggered reveals (GSAP 3.12.5
   and ScrollTrigger are vendored locally).
 - **Self-hosted web fonts** — Fraunces (display) and Inter (body); no external
@@ -250,6 +255,61 @@ administrator role is granted the matching event capabilities automatically
 
 ---
 
+## WooCommerce Store (optional)
+
+When WooCommerce is active, the theme switches to a branded storefront without
+changing the custom theme design. If WooCommerce is inactive, the integration
+code is skipped and the site works as before.
+
+- **Templates & integration:** root `woocommerce.php` renders shop archives and
+  single products; `inc/woocommerce.php` provides:
+  - Header **My Account** and **Cart** links with a live cart count.
+  - A **Shop** item in the primary navigation and a footer **Shop & Orders**
+    column.
+  - WooCommerce-aware breadcrumbs and page banner titles, plus a single archive
+    `<h1>` (the default duplicate archive title is suppressed).
+  - Loop excerpts and **View Product** buttons, without archive add-to-cart
+    buttons.
+  - Homepage featured-product price and **Buy Now** button when a WooCommerce
+    product exists.
+  - Pre-checked **Create an account?** option at checkout.
+  - Event Manager admin-access compatibility (`edit_events` users are not
+    redirected away from wp-admin).
+- **Store pages:** use the classic shortcodes `[woocommerce_cart]`,
+  `[woocommerce_checkout]` and `[woocommerce_my_account]` on the Cart, Checkout
+  and My Account pages. Guest checkout is supported; customers can also create
+  an account during checkout and receive a set-password email.
+- **Sandbox test-card gateway:** `inc/class-titas-test-gateway.php` registers
+  `titas_test_gateway` (**Tita's Sandbox Test Card (Test Mode)**). Enable it at
+  **WooCommerce → Settings → Payments**. It only simulates payments: it never
+  contacts a processor, never stores a full card number or CVC, and rejects
+  real card numbers. Only the brand + last four digits and a `TEST-` reference
+  are saved on the order.
+  - **Approved test cards:** `4242 4242 4242 4242` (Visa),
+    `4000 0566 5566 5556` (Visa debit), `5555 5555 5555 4444` (Mastercard),
+    `3782 822463 10005` (Amex), `6011 1111 1111 1117` (Discover).
+  - **Declined test cards:** `4000 0000 0000 0002` (declined),
+    `4000 0000 0000 9995` (insufficient funds), `4000 0000 0000 0127`
+    (incorrect CVC), `4000 0000 0000 0069` (expired),
+    `4000 0000 0000 0119` (processing error).
+  - Use any future expiry (for example `12/34`) and any 3-digit CVC (4 digits
+    for Amex). Approved payments move the order to **Processing**; declined or
+    rejected payments move it to **Failed** with a clear notice at checkout.
+  - Orders store `_titas_sandbox_gateway=yes`, `_titas_sandbox_card`,
+    `_titas_sandbox_outcome` and `_titas_sandbox_reference`, and show sandbox
+    notices on the order details page and in wp-admin.
+- **Email branding:** `woocommerce_email_styles` adds the theme's brand colours
+  and footer to WooCommerce emails. If no email header image is configured, the
+  theme falls back to `assets/img/logo-email.png`.
+- **Before going live:** disable the sandbox gateway and configure a real
+  payment gateway; replace the placeholder **₱0 Standard Delivery** shipping
+  method with real rates; complete the Terms and Conditions and Order
+  Information pages and review the Privacy/Refund policies; serve the store
+  over HTTPS and configure SMTP for reliable email delivery. Never enable the
+  sandbox gateway on a live store.
+
+---
+
 ## Customization
 
 ### Design tokens
@@ -315,6 +375,7 @@ titas-malunggay-tea/
 ├── 404.php                    Not found
 ├── comments.php               Comments template
 ├── index.php                  Fallback template
+├── woocommerce.php            WooCommerce shop/product template wrapper
 ├── inc/
 │   ├── setup.php              Theme supports, image sizes, menus, widgets, excerpts
 │   ├── enqueue.php            CSS/JS: main.css, GSAP, ScrollTrigger, main/hero/animations
@@ -322,7 +383,9 @@ titas-malunggay-tea/
 │   ├── scf.php                SCF field groups, Theme Settings page, helpers
 │   ├── template-tags.php      Wordmark, hardcoded nav, breadcrumbs, sidebar nav, settings, fallbacks
 │   ├── contact-form.php       Contact form admin-post handler
-│   └── roles.php              Event Manager role registration
+│   ├── roles.php              Event Manager role registration
+│   ├── woocommerce.php        WooCommerce integration, store helpers and hooks
+│   └── class-titas-test-gateway.php Sandbox test-card payment gateway
 ├── template-parts/
 │   ├── home-hero.php          Homepage: hero slideshow
 │   ├── home-product.php       Homepage: featured product
@@ -338,13 +401,16 @@ titas-malunggay-tea/
 │   └── contact-form.php       Contact form markup
 ├── assets/
 │   ├── css/main.css           Design system + all styles
+│   ├── css/woocommerce.css    Branded store, cart, checkout, account & email styles
 │   ├── js/main.js             Mobile nav, misc interactivity
 │   ├── js/hero.js             Hero GSAP timeline (front page only)
 │   ├── js/animations.js       ScrollTrigger reveal animations
+│   ├── js/woocommerce.js      Store interactions (quantity, payment, cart UI)
 │   ├── vendor/gsap.min.js     GSAP 3.12.5
 │   ├── vendor/ScrollTrigger.min.js
 │   ├── fonts/                 Fraunces + Inter (woff2, self-hosted)
-│   └── img/packshot.png       Default product packshot
+│   ├── img/packshot.png       Default product packshot
+│   └── img/logo-email.png     Default WooCommerce email header logo
 ├── reference/                 Demo/fallback imagery
 ├── tools/seed.py              Optional REST API demo-content seeder
 ├── .env.example               Credentials template for the seeder

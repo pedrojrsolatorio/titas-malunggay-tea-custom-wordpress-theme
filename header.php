@@ -50,10 +50,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 						</li>
 					<?php endforeach; ?>
 				</ul>
-				<a class="btn btn-primary nav-cta" href="<?php echo esc_url( titas_page_url( 'our-product' ) ); ?>">
-					<?php esc_html_e( 'Discover Our Tea', 'titas-malunggay-tea' ); ?>
-				</a>
 			</nav>
+
+			<?php if ( function_exists( 'titas_wc_header_utility' ) ) : ?>
+				<?php titas_wc_header_utility(); ?>
+			<?php endif; ?>
 
 			<button class="menu-toggle" aria-controls="primary-menu" aria-expanded="false">
 				<span class="menu-toggle-bar" aria-hidden="true"></span>

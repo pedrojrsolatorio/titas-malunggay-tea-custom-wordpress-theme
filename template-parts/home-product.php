@@ -82,7 +82,23 @@ if ( ! $heading && ! $desc ) {
 				</ul>
 			<?php endif; ?>
 
-			<?php if ( $cta_label && $cta_link ) : ?>
+			<?php
+			$wc_product_id = function_exists( 'titas_wc_featured_product_id' ) ? titas_wc_featured_product_id() : 0;
+			$wc_product    = $wc_product_id && function_exists( 'wc_get_product' ) ? wc_get_product( $wc_product_id ) : null;
+			?>
+			<?php if ( $wc_product ) : ?>
+				<div class="product-store">
+					<p class="product-store-price"><?php echo wp_kses_post( $wc_product->get_price_html() ); ?></p>
+					<a class="btn btn-primary btn-lg" href="<?php echo esc_url( $wc_product->get_permalink() ); ?>">
+						<?php esc_html_e( 'Buy Now', 'titas-malunggay-tea' ); ?>
+					</a>
+					<?php if ( $wc_product->is_in_stock() ) : ?>
+						<p class="product-store-note"><?php esc_html_e( 'Available now in our online shop.', 'titas-malunggay-tea' ); ?></p>
+					<?php else : ?>
+						<p class="product-store-note"><?php esc_html_e( 'Currently out of stock.', 'titas-malunggay-tea' ); ?></p>
+					<?php endif; ?>
+				</div>
+			<?php elseif ( $cta_label && $cta_link ) : ?>
 				<a class="btn btn-primary btn-lg" href="<?php echo esc_url( $cta_link ); ?>">
 					<?php echo esc_html( $cta_label ); ?>
 				</a>

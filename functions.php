@@ -20,3 +20,4 @@ require_once TITAS_THEME_DIR . '/inc/scf.php';
 require_once TITAS_THEME_DIR . '/inc/template-tags.php';
 require_once TITAS_THEME_DIR . '/inc/contact-form.php';
 require_once TITAS_THEME_DIR . '/inc/roles.php';
+require_once TITAS_THEME_DIR . '/inc/woocommerce.php';

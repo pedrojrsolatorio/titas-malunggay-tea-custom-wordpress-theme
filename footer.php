@@ -13,7 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	<footer id="colophon" class="site-footer" role="contentinfo">
 		<div class="container">
-			<div class="footer-grid">
+			<?php $wc_active = function_exists( 'titas_wc_active' ) && titas_wc_active(); ?>
+			<div class="footer-grid<?php echo $wc_active ? ' footer-grid--wc' : ''; ?>">
 
 				<div class="footer-brand">
 					<?php echo titas_wordmark( 'wordmark-light' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- inline SVG helper. ?>
@@ -30,6 +31,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<?php endforeach; ?>
 					</ul>
 				</div>
+
+				<?php if ( $wc_active ) : ?>
+					<div class="footer-col">
+						<h3 class="footer-heading"><?php esc_html_e( 'Shop & Orders', 'titas-malunggay-tea' ); ?></h3>
+						<ul class="footer-links">
+							<li>
+								<a href="<?php echo esc_url( titas_wc_featured_product_url() ); ?>">
+									<?php esc_html_e( "Shop Tita's Malunggay Tea", 'titas-malunggay-tea' ); ?>
+								</a>
+							</li>
+							<li><a href="<?php echo esc_url( titas_account_url() ); ?>"><?php esc_html_e( 'My Account', 'titas-malunggay-tea' ); ?></a></li>
+							<li><a href="<?php echo esc_url( titas_cart_url() ); ?>"><?php esc_html_e( 'Cart', 'titas-malunggay-tea' ); ?></a></li>
+							<li><a href="<?php echo esc_url( titas_order_info_url() ); ?>"><?php esc_html_e( 'Order Information', 'titas-malunggay-tea' ); ?></a></li>
+							<li><a href="<?php echo esc_url( titas_page_url( 'contact-us' ) ); ?>"><?php esc_html_e( 'Contact Us', 'titas-malunggay-tea' ); ?></a></li>
+							<li><a href="<?php echo esc_url( titas_privacy_url() ); ?>"><?php esc_html_e( 'Privacy Policy', 'titas-malunggay-tea' ); ?></a></li>
+							<li><a href="<?php echo esc_url( titas_terms_url() ); ?>"><?php esc_html_e( 'Terms and Conditions', 'titas-malunggay-tea' ); ?></a></li>
+						</ul>
+					</div>
+				<?php endif; ?>
 
 				<div class="footer-col">
 					<h3 class="footer-heading"><?php esc_html_e( 'Contact', 'titas-malunggay-tea' ); ?></h3>
