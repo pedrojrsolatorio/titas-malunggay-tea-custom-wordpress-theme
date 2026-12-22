@@ -75,3 +75,52 @@
 		}
 	});
 })();
+
+/**
+ * My Account: collapse the register form behind a toggle.
+ * The collapse class is added by JS only, so without JS both forms stay visible.
+ */
+(function () {
+	'use strict';
+
+	function initRegisterToggle() {
+		var wrap = document.getElementById('customer_login');
+		if (!wrap) {
+			return;
+		}
+		var loginCol = wrap.querySelector('.col-1');
+		var regCol = wrap.querySelector('.col-2');
+		if (!loginCol || !regCol) {
+			return;
+		}
+
+		wrap.classList.add('is-collapsed');
+
+		var btn = document.createElement('button');
+		btn.type = 'button';
+		btn.className = 'titas-register-toggle';
+		btn.setAttribute('aria-expanded', 'false');
+		btn.textContent = 'Create an account';
+		loginCol.appendChild(btn);
+
+		btn.addEventListener('click', function () {
+			var collapsed = wrap.classList.toggle('is-collapsed');
+			btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+			btn.textContent = collapsed ? 'Create an account' : 'Back to login';
+			if (!collapsed) {
+				var email = document.getElementById('reg_email');
+				if (email) {
+					email.focus();
+				}
+			} else {
+				btn.focus();
+			}
+		});
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', initRegisterToggle);
+	} else {
+		initRegisterToggle();
+	}
+})();

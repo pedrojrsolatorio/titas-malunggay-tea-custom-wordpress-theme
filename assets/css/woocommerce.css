@@ -28,6 +28,8 @@
 	color: var(--c-forest);
 }
 .header-utility__icon { flex-shrink: 0; }
+/* Icons only at every width — the 1200px container can't fit 8 nav labels + utility text. */
+.header-utility__label { display: none; }
 .titas-cart-count {
 	display: inline-flex;
 	align-items: center;
@@ -45,22 +47,10 @@
 
 @media (max-width: 1250px) {
 	.header-utility { gap: 0.1rem; }
-	.header-utility__label { display: none; }
 	.header-utility__link { padding: 0.5em; }
-}
-
-@media (max-width: 1100px) {
 	.site-header-inner { gap: var(--sp-3); }
 	.main-navigation { gap: var(--sp-3); }
 	.nav-menu a { padding: 0.5em 0.6em; font-size: var(--fs-xs); }
-}
-
-@media (min-width: 783px) and (max-width: 900px) {
-	.site-header-inner { gap: var(--sp-2); }
-	.main-navigation { gap: var(--sp-2); }
-	.nav-menu a { padding: 0.45em 0.45em; font-size: 0.75rem; }
-	.wordmark-text strong { font-size: 1.05rem; }
-	.header-utility__link { padding: 0.4em; }
 }
 
 @media (max-width: 782px) {
@@ -333,15 +323,26 @@
 
 ul.products {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 480px));
+	justify-content: center;
 	gap: var(--sp-6);
 	list-style: none;
 	margin: 0 0 var(--sp-6);
 	padding: 0;
 }
+/* Beat WooCommerce's woocommerce-layout.css (body carries .woocommerce/.woocommerce-page,
+   so its 0,3,2 rules would otherwise win: li width 22.05%, clearfix ::before/::after). */
 ul.products::before,
-ul.products::after { content: none; display: none; }
-ul.products li.product {
+ul.products::after,
+.woocommerce ul.products::before,
+.woocommerce ul.products::after,
+.woocommerce-page ul.products::before,
+.woocommerce-page ul.products::after { content: none; display: none; }
+ul.products li.product,
+.woocommerce ul.products li.product,
+.woocommerce-page ul.products li.product,
+.woocommerce ul.products[class*="columns-"] li.product,
+.woocommerce-page ul.products[class*="columns-"] li.product {
 	display: flex;
 	flex-direction: column;
 	float: none;
@@ -467,7 +468,11 @@ ul.products li.product { position: relative; }
 	align-items: start;
 }
 .site-main--shop div.product .woocommerce-product-gallery,
-.site-main--shop div.product .summary {
+.site-main--shop div.product .summary,
+.woocommerce div.product div.images,
+.woocommerce div.product div.summary,
+.woocommerce-page div.product div.images,
+.woocommerce-page div.product div.summary {
 	float: none;
 	width: auto;
 	margin: 0;
@@ -1120,6 +1125,31 @@ ul.products li.product { position: relative; }
 	font-size: var(--fs-sm);
 }
 
+/* My Account: register form hidden behind a toggle (JS adds .is-collapsed). */
+#customer_login.is-collapsed .col-2 { display: none; }
+.titas-register-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
+	margin-top: var(--sp-2);
+	padding: 0.7em 1.2em;
+	border: 1.5px solid rgba(27, 67, 50, 0.18);
+	border-radius: var(--radius-full);
+	background: var(--c-white);
+	color: var(--c-forest);
+	font-family: inherit;
+	font-size: var(--fs-sm);
+	font-weight: 600;
+	line-height: 1;
+	cursor: pointer;
+	transition: background var(--transition), border-color var(--transition);
+}
+.titas-register-toggle:hover,
+.titas-register-toggle:focus-visible {
+	background: var(--c-sage);
+	border-color: rgba(27, 67, 50, 0.35);
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
 	.site-main--shop div.product { grid-template-columns: 1fr; }
@@ -1137,7 +1167,7 @@ ul.products li.product { position: relative; }
 
 @media (max-width: 782px) {
 	.site-main--shop { padding-block: var(--sp-5) var(--sp-7); }
-	ul.products { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp-4); }
+	ul.products { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 480px)); gap: var(--sp-4); }
 	.woocommerce form .form-row-first,
 	.woocommerce form .form-row-last,
 	.woocommerce-page form .form-row-first,

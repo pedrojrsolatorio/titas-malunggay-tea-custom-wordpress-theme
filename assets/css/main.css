@@ -324,7 +324,7 @@ button {
 }
 .nav-menu a {
 	display: block;
-	padding: 0.55em 0.85em;
+	padding: 0.55em 0.75em;
 	font-size: var(--fs-sm);
 	font-weight: 550;
 	color: var(--c-charcoal);
@@ -1579,9 +1579,7 @@ button {
 	.page-layout--sidebar { grid-template-columns: 1fr; }
 	.section-nav { position: static; }
 	.nav-cta { display: none; }
-}
 
-@media (max-width: 782px) {
 	.menu-toggle { display: flex; }
 
 	.main-navigation {
@@ -1610,11 +1608,9 @@ button {
 		font-size: var(--fs-md);
 		padding: 0.9em 1em;
 	}
-	.main-navigation .nav-cta {
-		display: inline-flex;
-		text-align: center;
-	}
+}
 
+@media (max-width: 782px) {
 	.hero { min-height: 78vh; }
 	.hero-slide-content {
 		margin-left: 1.25rem;
