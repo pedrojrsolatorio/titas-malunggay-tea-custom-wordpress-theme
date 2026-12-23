@@ -338,6 +338,18 @@ ul.products::after,
 .woocommerce ul.products::after,
 .woocommerce-page ul.products::before,
 .woocommerce-page ul.products::after { content: none; display: none; }
+
+/* Clearfix pseudos inside our grid/flex containers become layout items
+   (col2-set::before pushes the login column to the right on My Account). */
+.woocommerce .col2-set::before,
+.woocommerce .col2-set::after,
+.woocommerce-page .col2-set::before,
+.woocommerce-page .col2-set::after { content: none; display: none; }
+.woocommerce ul.order_details::before,
+.woocommerce ul.order_details::after,
+.woocommerce-page ul.order_details::before,
+.woocommerce-page ul.order_details::after { content: none; display: none; }
+
 ul.products li.product,
 .woocommerce ul.products li.product,
 .woocommerce-page ul.products li.product,
@@ -752,6 +764,9 @@ ul.products li.product { position: relative; }
 	gap: var(--sp-4) var(--sp-6);
 	align-items: start;
 }
+/* The float clearfix ::after from .woocommerce form::after would become a grid item. */
+.woocommerce form.checkout::after,
+.woocommerce form.checkout_coupon::after { content: none; display: none; }
 .woocommerce form.checkout > .woocommerce-NoticeGroup,
 .woocommerce form.checkout > .woocommerce-NoticeGroup-checkout { grid-column: 1 / -1; }
 .woocommerce form.checkout > .col2-set {
@@ -1101,14 +1116,15 @@ ul.products li.product { position: relative; }
 .woocommerce-account .woocommerce-MyAccount-content fieldset { margin: 0 0 var(--sp-5); padding: var(--sp-5); border: 1px solid rgba(27, 67, 50, 0.1); border-radius: var(--radius); background: var(--c-white); }
 .woocommerce-account .woocommerce-MyAccount-content fieldset legend { padding: 0 0.4em; font-family: var(--f-display); font-size: var(--fs-md); font-weight: 600; color: var(--c-forest); }
 .woocommerce-account .u-columns.col2-set {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	display: flex;
+	flex-direction: column;
+	align-items: center;
 	gap: var(--sp-5);
 }
 .woocommerce-account .u-columns .col-1,
 .woocommerce-account .u-columns .col-2 {
 	float: none;
-	width: auto;
+	width: min(100%, 560px);
 	margin: 0;
 }
 .woocommerce-account .u-columns .col-1 > h2,
@@ -1125,13 +1141,15 @@ ul.products li.product { position: relative; }
 	font-size: var(--fs-sm);
 }
 
-/* My Account: register form hidden behind a toggle (JS adds .is-collapsed). */
+/* My Account: one centered form at a time (JS adds .is-collapsed to swap). */
 #customer_login.is-collapsed .col-2 { display: none; }
+#customer_login:not(.is-collapsed) .col-1 { display: none; }
 .titas-register-toggle {
-	display: inline-flex;
+	display: flex;
+	width: fit-content;
 	align-items: center;
 	gap: 0.4em;
-	margin-top: var(--sp-2);
+	margin: var(--sp-4) auto 0;
 	padding: 0.7em 1.2em;
 	border: 1.5px solid rgba(27, 67, 50, 0.18);
 	border-radius: var(--radius-full);
@@ -1182,7 +1200,6 @@ ul.products li.product { position: relative; }
 	.woocommerce form.checkout_coupon { display: block; }
 	.woocommerce form.checkout_coupon .button { width: 100%; margin-top: var(--sp-3); }
 	.woocommerce-account .woocommerce-MyAccount-content .woocommerce-Addresses { grid-template-columns: 1fr; }
-	.woocommerce-account .u-columns.col2-set { grid-template-columns: 1fr; }
 	.titas-test-gateway { padding: var(--sp-4); }
 	.titas-test-gateway__row { grid-template-columns: 1fr; }
 	.product-store-price { font-size: var(--fs-lg); }

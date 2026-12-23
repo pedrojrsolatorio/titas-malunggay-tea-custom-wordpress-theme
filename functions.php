@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TITAS_THEME_VERSION', '1.0.2' );
+define( 'TITAS_THEME_VERSION', '1.0.4' );
 define( 'TITAS_THEME_DIR', get_template_directory() );
 define( 'TITAS_THEME_URI', get_template_directory_uri() );
 

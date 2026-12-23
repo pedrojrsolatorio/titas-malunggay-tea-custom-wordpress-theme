@@ -77,7 +77,7 @@
 })();
 
 /**
- * My Account: collapse the register form behind a toggle.
+ * My Account: show login and register one at a time, centered.
  * The collapse class is added by JS only, so without JS both forms stay visible.
  */
 (function () {
@@ -101,20 +101,19 @@
 		btn.className = 'titas-register-toggle';
 		btn.setAttribute('aria-expanded', 'false');
 		btn.textContent = 'Create an account';
-		loginCol.appendChild(btn);
+		wrap.parentNode.insertBefore(btn, wrap.nextSibling);
 
 		btn.addEventListener('click', function () {
 			var collapsed = wrap.classList.toggle('is-collapsed');
 			btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
 			btn.textContent = collapsed ? 'Create an account' : 'Back to login';
+			var focusTarget = null;
 			if (!collapsed) {
-				var email = document.getElementById('reg_email');
-				if (email) {
-					email.focus();
-				}
+				focusTarget = document.getElementById('reg_email');
 			} else {
-				btn.focus();
+				focusTarget = document.getElementById('username');
 			}
+			(focusTarget || btn).focus();
 		});
 	}
 
