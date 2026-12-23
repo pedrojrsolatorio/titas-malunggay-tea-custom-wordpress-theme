@@ -1582,9 +1582,15 @@ button {
 
 	.menu-toggle { display: flex; }
 
+	/* .site-header's backdrop-filter makes it the containing block for fixed
+	   descendants, so position the panel against the header instead of the viewport. */
 	.main-navigation {
-		position: fixed;
-		inset: var(--header-h) 0 0 0;
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		height: calc(100vh - var(--header-h));
+		height: calc(100dvh - var(--header-h));
 		background: var(--c-cream);
 		flex-direction: column;
 		align-items: stretch;
