@@ -35,9 +35,9 @@ if ( 'post' === get_post_type() ) {
 			<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
 		</h3>
 		<p class="card-excerpt"><?php echo esc_html( wp_trim_words( get_the_excerpt(), 22 ) ); ?></p>
-		<span class="card-link" aria-hidden="true">
+		<a class="card-link" href="<?php the_permalink(); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Read More: %s', 'titas-malunggay-tea' ), get_the_title() ) ); ?>">
 			<?php esc_html_e( 'Read More', 'titas-malunggay-tea' ); ?>
-			<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
-		</span>
+			<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+		</a>
 	</div>
 </article>

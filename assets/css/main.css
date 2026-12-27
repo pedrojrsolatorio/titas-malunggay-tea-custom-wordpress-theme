@@ -806,6 +806,7 @@ button {
 	box-shadow: var(--shadow-sm);
 	line-height: 1.1;
 	z-index: 2;
+	pointer-events: none;
 }
 .event-date-badge strong {
 	font-family: var(--f-display);
@@ -857,6 +858,17 @@ button {
 	font-weight: 650;
 	color: var(--c-forest);
 	margin-top: auto;
+	text-decoration: none;
+}
+.card-link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+}
+.card-link:focus-visible {
+	outline: 2px solid var(--c-leaf);
+	outline-offset: 2px;
 }
 .card:hover .card-link { color: var(--c-leaf); }
 .card:hover .card-link svg { transform: translateX(4px); }
